@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Static Code Analyzer</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+:root{
+    --bg:#0d1117;
+    --panel:#161b22;
+    --panel2:#1c2128;
+    --border:#30363d;
+
+    --text:#e6edf3;
+    --muted:#8b949e;
+
+    --blue:#3b82f6;
+    --blue2:#60a5fa;
+
+    --red:#ef4444;
+    --yellow:#f59e0b;
+    --green:#22c55e;
+
+    --radius:14px;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Poppins',sans-serif;
+    height:100vh;
+    overflow:hidden;
+}
+
+/* ================= HEADER ================= */
+
+header{
+    height:70px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    padding:0 25px;
+    background:#11161d;
+}
+
+.title{
+    font-size:1.35rem;
+    font-weight:700;
+    letter-spacing:.3px;
+}
+
+/* ================= MAIN LAYOUT ================= */
+
+.main{
+    display:grid;
+    grid-template-columns:420px 1fr;
+    height:calc(100vh - 70px);
+}
+
+/* ================= LEFT SIDE ================= */
+
+.left{
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    background:#11161d;
+}
+
+.section{
+    padding:18px;
+    border-bottom:1px solid var(--border);
+}
+
+.section-title{
+    font-size:.75rem;
+    color:var(--muted);
+    margin-bottom:12px;
+    letter-spacing:1px;
+    font-weight:700;
+}
+
+/* ================= LANGUAGE BUTTONS ================= */
+
+.lang-toggle{
+    display:flex;
+    gap:10px;
+}
+
+.lang-btn{
+    flex:1;
+    border:none;
+    background:var(--panel2);
+    color:var(--muted);
+    padding:12px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:.2s;
+    font-weight:600;
+}
+
+.lang-btn.active{
+    background:var(--blue);
+    color:white;
+}
+
+/* ================= EDITOR ================= */
+
+.editor-wrapper{
+    flex:1;
+    display:flex;
+    overflow:hidden;
+}
+
+.line-numbers{
+    width:60px;
+    background:#0f141b;
+    border-right:1px solid var(--border);
+    padding-top:16px;
+    overflow:hidden;
+    text-align:right;
+    user-select:none;
+}
+
+.line-numbers span{
+    display:block;
+    padding-right:12px;
+    color:#6b7280;
+    font-family:'JetBrains Mono',monospace;
+    font-size:.82rem;
+    line-height:1.7;
+}
+
+textarea{
+    flex:1;
+    background:transparent;
+    border:none;
+    outline:none;
+    resize:none;
+
+    color:var(--text);
+
+    padding:16px;
+
+    font-family:'JetBrains Mono',monospace;
+    font-size:.85rem;
+    line-height:1.7;
+
+    overflow:auto;
+}
+
+textarea::placeholder{
+    color:#6b7280;
+}
+
+/* ================= BUTTONS ================= */
+
+.buttons{
+    padding:16px;
+    border-top:1px solid var(--border);
+    display:flex;
+    gap:10px;
+}
+
+.btn{
+    flex:1;
+    border:none;
+    border-radius:10px;
+    padding:12px;
+    cursor:pointer;
+    font-weight:600;
+    transition:.2s;
+}
+
+.btn-analyze{
+    background:var(--blue);
+    color:white;
+}
+
+.btn-analyze:hover{
+    background:var(--blue2);
+}
+
+.btn-clear{
+    background:var(--panel2);
+    color:var(--text);
+    border:1px solid var(--border);
+}
+
+/* ================= RIGHT SIDE ================= */
+
+.right{
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+}
+
+/* ================= STATS ================= */
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+
+    padding:18px;
+
+    border-bottom:1px solid var(--border);
+}
+
+.stat-card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+
+    padding:18px;
+}
+
+.stat-title{
+    color:var(--muted);
+    font-size:.8rem;
+    margin-bottom:10px;
+}
+
+.stat-number{
+    font-size:2rem;
+    font-weight:700;
+}
+
+.red{
+    color:var(--red);
+}
+
+.yellow{
+    color:var(--yellow);
+}
+
+.blue{
+    color:var(--blue2);
+}
+
+/* ================= FILTERS ================= */
+
+.filters{
+    padding:14px 18px;
+
+    display:flex;
+    gap:10px;
+
+    border-bottom:1px solid var(--border);
+}
+
+.filter-btn{
+    padding:8px 15px;
+
+    border-radius:999px;
+
+    border:1px solid var(--border);
+
+    background:var(--panel);
+
+    color:var(--muted);
+
+    cursor:pointer;
+
+    font-size:.75rem;
+    font-weight:600;
+}
+
+.filter-btn.active{
+    background:var(--blue);
+    color:white;
+}
+
+/* ================= RESULTS ================= */
+
+.results{
+    flex:1;
+    overflow:auto;
+}
+
+.empty{
+    height:100%;
+
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+
+    gap:10px;
+
+    color:var(--muted);
+
+    text-align:center;
+}
+
+.empty h3{
+    color:var(--text);
+}
+
+/* ================= ISSUE CARD ================= */
+
+.issue{
+    display:grid;
+    grid-template-columns:70px 90px 90px 1fr;
+
+    gap:12px;
+
+    padding:15px 20px;
+
+    border-bottom:1px solid rgba(255,255,255,.05);
+
+    transition:.2s;
+}
+
+.issue:hover{
+    background:rgba(255,255,255,.03);
+}
+
+.issue-line{
+    font-family:'JetBrains Mono',monospace;
+    color:var(--muted);
+}
+
+.rule{
+    font-family:'JetBrains Mono',monospace;
+    font-weight:700;
+}
+
+.severity{
+    font-weight:700;
+}
+
+.ERROR{
+    color:var(--red);
+}
+
+.WARNING{
+    color:var(--yellow);
+}
+
+.INFO{
+    color:var(--blue2);
+}
+
+.message{
+    line-height:1.5;
+}
+
+/* ================= SCROLLBAR ================= */
+
+textarea::-webkit-scrollbar,
+.results::-webkit-scrollbar{
+    width:8px;
+}
+
+textarea::-webkit-scrollbar-thumb,
+.results::-webkit-scrollbar-thumb{
+    background:#2d333b;
+    border-radius:20px;
+}
+
+/* ================= RESPONSIVE ================= */
+
+@media(max-width:1000px){
+
+    .main{
+        grid-template-columns:1fr;
+        grid-template-rows:50vh 1fr;
+    }
+
+    .left{
+        border-right:none;
+        border-bottom:1px solid var(--border);
+    }
+
+    .stats{
+        grid-template-columns:repeat(2,1fr);
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= HEADER ================= -->
+
+<header>
+    <div class="title">Static Code Analyzer</div>
+</header>
+
+<!-- ================= MAIN ================= -->
+
+<div class="main">
+
+    <!-- LEFT SIDE -->
+
+    <div class="left">
+
+        <div class="section">
+
+            <div class="section-title">
+                LANGUAGE
+            </div>
+
+            <div class="lang-toggle">
+
+                <button id="btn-py"
+                        class="lang-btn active"
+                        onclick="setLanguage('python')">
+                    Python
+                </button>
+
+                <button id="btn-c"
+                        class="lang-btn"
+                        onclick="setLanguage('c')">
+                    C
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="section">
+            <div class="section-title">
+                SOURCE CODE
+            </div>
+        </div>
+
+        <!-- EDITOR -->
+
+        <div class="editor-wrapper">
+
+            <div class="line-numbers" id="lineNumbers"></div>
+
+            <textarea id="code"
+                      spellcheck="false"
+                      placeholder="Paste your code here..."
+                      oninput="updateLines()"
+                      onscroll="syncScroll()"></textarea>
+
+        </div>
+
+        <!-- BUTTONS -->
+
+        <div class="buttons">
+
+            <button class="btn btn-analyze"
+                    onclick="analyze()">
+                Analyze
+            </button>
+
+            <button class="btn btn-clear"
+                    onclick="clearEditor()">
+                Clear
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+
+    <div class="right">
+
+        <!-- STATS -->
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <div class="stat-title">Total Issues</div>
+                <div class="stat-number" id="totalIssues">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">Errors</div>
+                <div class="stat-number red" id="totalErrors">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">Warnings</div>
+                <div class="stat-number yellow" id="totalWarnings">0</div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-title">Info</div>
+                <div class="stat-number blue" id="totalInfo">0</div>
+            </div>
+
+        </div>
+
+        <!-- FILTERS -->
+
+        <div class="filters">
+
+            <button class="filter-btn active"
+                    onclick="setFilter('ALL', this)">
+                All
+            </button>
+
+            <button class="filter-btn"
+                    onclick="setFilter('ERROR', this)">
+                Errors
+            </button>
+
+            <button class="filter-btn"
+                    onclick="setFilter('WARNING', this)">
+                Warnings
+            </button>
+
+            <button class="filter-btn"
+                    onclick="setFilter('INFO', this)">
+                Info
+            </button>
+
+        </div>
+
+        <!-- RESULTS -->
+
+        <div class="results" id="results">
+
+            <div class="empty">
+                <h3>No Analysis Yet</h3>
+                <p>Paste your Python or C code and click Analyze.</p>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+/* ================= STATE ================= */
+
+let currentLanguage = "python";
+let allViolations = [];
+let currentFilter = "ALL";
+
+/* ================= LANGUAGE ================= */
+
+function setLanguage(lang){
+
+    currentLanguage = lang;
+
+    document.getElementById("btn-py")
+        .classList.remove("active");
+
+    document.getElementById("btn-c")
+        .classList.remove("active");
+
+    if(lang === "python"){
+        document.getElementById("btn-py")
+            .classList.add("active");
+    }else{
+        document.getElementById("btn-c")
+            .classList.add("active");
+    }
+}
+
+/* ================= LINE NUMBERS ================= */
+
+function updateLines(){
+
+    const textarea = document.getElementById("code");
+    const lines = textarea.value.split("\n").length;
+
+    let html = "";
+
+    for(let i=1;i<=lines;i++){
+        html += `<span>${i}</span>`;
+    }
+
+    document.getElementById("lineNumbers").innerHTML = html;
+}
+
+function syncScroll(){
+
+    const textarea = document.getElementById("code");
+
+    document.getElementById("lineNumbers").scrollTop =
+        textarea.scrollTop;
+}
+
+/* ================= CLEAR ================= */
+
+function clearEditor(){
+
+    document.getElementById("code").value = "";
+
+    updateLines();
+
+    document.getElementById("results").innerHTML = `
+        <div class="empty">
+            <h3>No Analysis Yet</h3>
+            <p>Paste your Python or C code and click Analyze.</p>
+        </div>
+    `;
+
+    document.getElementById("totalIssues").textContent = 0;
+    document.getElementById("totalErrors").textContent = 0;
+    document.getElementById("totalWarnings").textContent = 0;
+    document.getElementById("totalInfo").textContent = 0;
+}
+
+/* ================= ANALYZE ================= */
+
+async function analyze(){
+
+    const code = document.getElementById("code")
+        .value
+        .trim();
+
+    if(!code){
+        alert("Please paste some code first.");
+        return;
+    }
+
+    try{
+
+        const response = await fetch("/analyze",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/json"
+            },
+            body:JSON.stringify({
+                code:code,
+                language:currentLanguage
+            })
+        });
+
+        const data = await response.json();
+
+        if(data.error){
+            alert(data.error);
+            return;
+        }
+
+        allViolations = data.violations;
+
+        document.getElementById("totalIssues")
+            .textContent = data.total;
+
+        document.getElementById("totalErrors")
+            .textContent = data.errors;
+
+        document.getElementById("totalWarnings")
+            .textContent = data.warnings;
+
+        document.getElementById("totalInfo")
+            .textContent = data.info;
+
+        renderViolations();
+
+    }catch(err){
+
+        alert("Server error: " + err.message);
+
+    }
+}
+
+/* ================= FILTER ================= */
+
+function setFilter(type, btn){
+
+    currentFilter = type;
+
+    document.querySelectorAll(".filter-btn")
+        .forEach(b => b.classList.remove("active"));
+
+    btn.classList.add("active");
+
+    renderViolations();
+}
+
+/* ================= RENDER ================= */
+
+function renderViolations(){
+
+    const results = document.getElementById("results");
+
+    let filtered = allViolations;
+
+    if(currentFilter !== "ALL"){
+        filtered = allViolations.filter(v =>
+            v.severity === currentFilter
+        );
+    }
+
+    if(filtered.length === 0){
+
+        results.innerHTML = `
+            <div class="empty">
+                <h3>No Issues Found</h3>
+                <p>Your code looks clean.</p>
+            </div>
+        `;
+
+        return;
+    }
+
+    results.innerHTML = filtered.map(v => `
+        <div class="issue">
+
+            <div class="issue-line">
+                Line ${v.line}
+            </div>
+
+            <div class="rule">
+                ${v.rule}
+            </div>
+
+            <div class="severity ${v.severity}">
+                ${v.severity}
+            </div>
+
+            <div class="message">
+                ${escapeHtml(v.message)}
+            </div>
+
+        </div>
+    `).join("");
+}
+
+/* ================= ESCAPE HTML ================= */
+
+function escapeHtml(text){
+
+    return String(text)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+}
+
+/* ================= INIT ================= */
+
+updateLines();
+
+</script>
+
+</body>
+</html>
